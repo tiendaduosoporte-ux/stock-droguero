@@ -7,8 +7,16 @@ const RANGE = `${SHEET_NAME}!A2:D`;
 
 function getAuth() {
   const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
-  // Netlify guarda los saltos de linea como \n literal en las env vars, hay que restaurarlos
-  const key = (process.env.GOOGLE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
+  let key;
+
+  if (process.env.GOOGLE_PRIVATE_KEY_B64) {
+    // Forma recomendada: la clave viene codificada en base64, sin riesgo de que
+    // el copiado/pegado rompa los saltos de linea
+    key = Buffer.from(process.env.GOOGLE_PRIVATE_KEY_B64, 'base64').toString('utf8');
+  } else {
+    // Fallback: Netlify a veces guarda los saltos de linea como \n literal
+    key = (process.env.GOOGLE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
+  }
 
   return new google.auth.JWT(
     email,
