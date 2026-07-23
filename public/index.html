@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Stock Droguero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0E2B28;
+    --bg-panel: #123934;
+    --paper: #F4F1E9;
+    --ink: #10201D;
+    --sage: #7FA893;
+    --amber: #E0A32B;
+    --danger: #C4553B;
+    --line: rgba(244,241,233,0.14);
+    --radius: 14px;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--paper);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+  }
+  .wrap{
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 28px 20px 80px;
+  }
+  header{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 18px;
+  }
+  .brand-eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin: 0 0 6px;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 28px;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .status-pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 6px 10px;
+    border-radius: 100px;
+    border: 1px solid var(--line);
+    display:flex;
+    align-items:center;
+    gap:6px;
+    white-space: nowrap;
+  }
+  .dot{ width:7px; height:7px; border-radius:50%; background: var(--sage); }
+  .dot.off{ background: var(--danger); }
+
+  .search{
+    width:100%;
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    color: var(--paper);
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 14px;
+    margin-bottom: 22px;
+  }
+  .search::placeholder{ color: rgba(244,241,233,0.45); }
+  .search:focus{ outline: 2px solid var(--sage); outline-offset: 1px; }
+
+  .empty, .loading{
+    font-family:'IBM Plex Mono', monospace;
+    color: rgba(244,241,233,0.6);
+    padding: 40px 0;
+    text-align:center;
+    font-size: 13px;
+  }
+
+  .card{
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 16px 14px;
+    margin-bottom: 12px;
+  }
+  .card-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-name{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 17px;
+    margin: 0 0 2px;
+  }
+  .card-unit{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(244,241,233,0.55);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .stock-value{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 20px;
+    font-weight: 600;
+    text-align:right;
+  }
+  .stock-value small{
+    display:block;
+    font-size: 10px;
+    font-weight: 400;
+    color: rgba(244,241,233,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* Barra tipo probeta graduada, referencia al mundo del droguero */
+  .gauge{
+    position: relative;
+    height: 10px;
+    border-radius: 6px;
+    background: rgba(244,241,233,0.08);
+    overflow: hidden;
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+  }
+  .gauge-fill{
+    height: 100%;
+    border-radius: 6px 0 0 6px;
+    background: var(--sage);
+    transition: width 0.3s ease;
+  }
+  .gauge-fill.low{ background: var(--amber); }
+  .gauge-fill.critical{ background: var(--danger); }
+
+  .low-flag{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: var(--amber);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+  .low-flag.critical{ color: var(--danger); }
+
+  .actions{
+    display:flex;
+    gap: 8px;
+  }
+  .actions input{
+    width: 84px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--paper);
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 13px;
+  }
+  .actions button{
+    flex:1;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.05s ease;
+  }
+  .actions button:active{ transform: scale(0.98); }
+  .actions button:disabled{ opacity: 0.5; cursor: not-allowed; }
+  .btn-out{ background: var(--danger); color: var(--paper); }
+  .btn-in{ background: var(--sage); color: var(--ink); }
+
+  .toast{
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(12px);
+    background: var(--paper);
+    color: var(--ink);
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 13px;
+    padding: 12px 18px;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    max-width: 90%;
+    text-align: center;
+  }
+  .toast.show{ opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  .toast.error{ background: var(--danger); color: var(--paper); }
+
+  footer{
+    margin-top: 30px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: rgba(244,241,233,0.4);
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="brand-eyebrow">Control de inventario</p>
+      <h1>Stock Droguero</h1>
+    </div>
+    <div class="status-pill" id="statusPill">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">conectando…</span>
+    </div>
+  </header>
+
+  <input class="search" id="search" type="text" placeholder="Buscar producto…" />
+
+  <div id="content">
+    <div class="loading">Cargando stock…</div>
+  </div>
+
+  <footer>Los datos se guardan automaticamente. Todos los que usan esta app ven el mismo stock.</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = '/.netlify/functions/stock';
+  let productos = [];
+
+  const contentEl = document.getElementById('content');
+  const searchEl = document.getElementById('search');
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+  const toastEl = document.getElementById('toast');
+
+  function showToast(msg, isError=false){
+    toastEl.textContent = msg;
+    toastEl.className = 'toast show' + (isError ? ' error' : '');
+    setTimeout(() => { toastEl.className = 'toast'; }, 2600);
+  }
+
+  function setStatus(ok, text){
+    statusDot.className = 'dot' + (ok ? '' : ' off');
+    statusText.textContent = text;
+  }
+
+  async function cargarStock(){
+    try{
+      const res = await fetch(API);
+      if(!res.ok) throw new Error('No se pudo leer el stock');
+      const data = await res.json();
+      productos = data.productos || [];
+      setStatus(true, 'conectado');
+      render();
+    }catch(err){
+      setStatus(false, 'sin conexion');
+      contentEl.innerHTML = '<div class="empty">No se pudo cargar el stock. Revisa tu conexion y volve a intentar.</div>';
+    }
+  }
+
+  function render(){
+    const term = searchEl.value.trim().toLowerCase();
+    const filtrados = productos.filter(p => p.producto.toLowerCase().includes(term));
+
+    if(filtrados.length === 0){
+      contentEl.innerHTML = '<div class="empty">No hay productos que coincidan con la busqueda.</div>';
+      return;
+    }
+
+    contentEl.innerHTML = filtrados.map(p => {
+      const pct = p.stockMinimo > 0
+        ? Math.min(100, Math.max(4, (p.stock / (p.stockMinimo * 3)) * 100))
+        : 60;
+      const isCritical = p.stock <= p.stockMinimo;
+      const isLow = !isCritical && p.stock <= p.stockMinimo * 1.5;
+      const gaugeClass = isCritical ? 'critical' : (isLow ? 'low' : '');
+
+      return `
+        <div class="card" data-row="${p.rowIndex}">
+          <div class="card-top">
+            <div>
+              <p class="card-name">${escapeHtml(p.producto)}</p>
+              <p class="card-unit">${escapeHtml(p.unidad || 'unidad')}</p>
+            </div>
+            <div class="stock-value">${formatNum(p.stock)}<small>stock actual</small></div>
+          </div>
+          <div class="gauge"><div class="gauge-fill ${gaugeClass}" style="width:${pct}%"></div></div>
+          ${isCritical ? `<div class="low-flag critical">⚠ stock bajo el minimo (${formatNum(p.stockMinimo)})</div>` : ''}
+          ${isLow ? `<div class="low-flag">cerca del minimo (${formatNum(p.stockMinimo)})</div>` : ''}
+          <div class="actions">
+            <input type="number" min="0" step="any" placeholder="cant." class="qty-input" />
+            <button class="btn-out" data-action="out">Descontar</button>
+            <button class="btn-in" data-action="in">Reponer</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function formatNum(n){
+    return Number(n).toLocaleString('es-AR', { maximumFractionDigits: 2 });
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+
+  contentEl.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    const card = btn.closest('.card');
+    const rowIndex = Number(card.dataset.row);
+    const input = card.querySelector('.qty-input');
+    const cantidad = parseFloat(input.value);
+
+    if(!cantidad || cantidad <= 0){
+      showToast('Ingresa una cantidad valida', true);
+      return;
+    }
+
+    const action = btn.dataset.action;
+    const delta = action === 'out' ? -cantidad : cantidad;
+
+    card.querySelectorAll('button').forEach(b => b.disabled = true);
+
+    try{
+      const res = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rowIndex, delta })
+      });
+      const data = await res.json();
+
+      if(!res.ok){
+        showToast(data.error || 'No se pudo guardar el cambio', true);
+        return;
+      }
+
+      showToast(action === 'out' ? 'Stock descontado' : 'Stock repuesto');
+      input.value = '';
+      await cargarStock();
+    }catch(err){
+      showToast('Error de conexion, no se guardo el cambio', true);
+    }finally{
+      card.querySelectorAll('button').forEach(b => b.disabled = false);
+    }
+  });
+
+  searchEl.addEventListener('input', render);
+
+  cargarStock();
+  setInterval(cargarStock, 15000); // refresco automatico cada 15s para que todos vean lo mismo
+</script>
+
+</body>
+</html>
