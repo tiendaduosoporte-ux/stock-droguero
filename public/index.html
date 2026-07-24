@@ -251,7 +251,9 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const API = '/.netlify/functions/stock';
+  // Pegá acá el link que te da Google al implementar el Apps Script
+  // (termina en /exec). Ejemplo: 'https://script.google.com/macros/s/ABC123.../exec'
+  const API = 'https://script.google.com/macros/s/AKfycbxZ1vbXzdki_bDZeJVXVO9Cf4kqzV1nzCjAZSViMTW_SBLj-8-9ZOBkID7cPN2KHe1Pig/exec';
   let productos = [];
 
   const contentEl = document.getElementById('content');
@@ -353,9 +355,12 @@
     card.querySelectorAll('button').forEach(b => b.disabled = true);
 
     try{
+      // Nota: usamos text/plain (en vez de application/json) para que el navegador
+      // no dispare una consulta previa (preflight) que Apps Script no responde bien.
+      // El contenido sigue siendo JSON, Apps Script lo interpreta igual con JSON.parse.
       const res = await fetch(API, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ rowIndex, delta })
       });
       const data = await res.json();
